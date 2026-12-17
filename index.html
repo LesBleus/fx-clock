@@ -1038,8 +1038,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       color: #7dd3fc;
       letter-spacing: 0;
     }
+
+    /* Liquidity Shading & Dotted Low-Volume Fade for 24H Session Map */
+    .liquidity-dot-fade {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1px);
+      background-size: 4px 4px;
+    }
+
+    .liquidity-shade-zone {
+      position: relative;
+      transition: opacity 0.25s ease;
+    }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-\[5\.5rem\]{left:5.5rem}.right-0{right:0px}.top-0{top:0px}.z-10{z-index:10}.z-50{z-index:50}.col-span-1{grid-column:span 1 / span 1}.col-span-3{grid-column:span 3 / span 3}.col-span-5{grid-column:span 5 / span 5}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.-ml-\[1px\]{margin-left:-1px}.mb-0\.5{margin-bottom:0.125rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.\!h-5{height:1.25rem !important}.\!h-6{height:1.5rem !important}.\!h-7{height:1.75rem !important}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-5{height:1.25rem}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-4{height:1rem}.h-full{height:100%}.max-h-32{max-height:8rem}.min-h-\[255px\]{min-height:255px}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-5{width:1.25rem}.w-\[2px\]{width:2px}.w-full{width:100%}.w-1\.5{width:0.375rem}.w-20{width:5rem}.w-4{width:1rem}.min-w-0{min-width:0px}.max-w-\[430px\]{max-width:430px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-l{border-top-left-radius:0.25rem;border-bottom-left-radius:0.25rem}.rounded-r{border-top-right-radius:0.25rem;border-bottom-right-radius:0.25rem}.border{border-width:1px}.border-t{border-top-width:1px}.\!border-\[\#2962ff\]{--tw-border-opacity:1 !important;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1)) !important}.border-\[\#2a2e39\]{--tw-border-opacity:1;border-color:rgb(42 46 57 / var(--tw-border-opacity, 1))}.border-\[\#363a45\]{--tw-border-opacity:1;border-color:rgb(54 58 69 / var(--tw-border-opacity, 1))}.border-\[\#2a2e39\]\/80{border-color:rgb(42 46 57 / 0.8)}.\!bg-\[\#1e222d\]{--tw-bg-opacity:1 !important;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1)) !important}.\!bg-\[\#2962ff\]{--tw-bg-opacity:1 !important;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1)) !important}.bg-\[\#089981\]{--tw-bg-opacity:1;background-color:rgb(8 153 129 / var(--tw-bg-opacity, 1))}.bg-\[\#131722\]{--tw-bg-opacity:1;background-color:rgb(19 23 34 / var(--tw-bg-opacity, 1))}.bg-\[\#1e222d\]{--tw-bg-opacity:1;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1))}.bg-\[\#2962ff\]{--tw-bg-opacity:1;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1))}.bg-\[\#38bdf8\]{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-\[\#5d606b\]{--tw-bg-opacity:1;background-color:rgb(93 96 107 / var(--tw-bg-opacity, 1))}.bg-\[\#7dd3fc\]{--tw-bg-opacity:1;background-color:rgb(125 211 252 / var(--tw-bg-opacity, 1))}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-1\.5{padding:0.375rem}.\!px-0{padding-left:0px !important;padding-right:0px !important}.\!px-2{padding-left:0.5rem !important;padding-right:0.5rem !important}.\!px-2\.5{padding-left:0.625rem !important;padding-right:0.625rem !important}.\!px-3{padding-left:0.75rem !important;padding-right:0.75rem !important}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.pb-1{padding-bottom:0.25rem}.pl-\[5\.5rem\]{padding-left:5.5rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.text-right{text-align:right}.\!text-\[10px\]{font-size:10px !important}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.text-\[12\.5px\]{font-size:12.5px}.text-\[12px\]{font-size:12px}.text-\[13\.5px\]{font-size:13.5px}.text-\[14\.5px\]{font-size:14.5px}.text-\[14px\]{font-size:14px}.text-\[16px\]{font-size:16px}.text-\[9\.5px\]{font-size:9.5px}.text-\[9px\]{font-size:9px}.text-\[19px\]{font-size:19px}.text-\[20px\]{font-size:20px}.text-\[22px\]{font-size:22px}.text-\[28px\]{font-size:28px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-tighter{letter-spacing:-0.05em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.\!text-white{--tw-text-opacity:1 !important;color:rgb(255 255 255 / var(--tw-text-opacity, 1)) !important}.text-\[\#26a69a\]{--tw-text-opacity:1;color:rgb(38 166 154 / var(--tw-text-opacity, 1))}.text-\[\#5d606b\]{--tw-text-opacity:1;color:rgb(93 96 107 / var(--tw-text-opacity, 1))}.text-\[\#60a5fa\]{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-\[\#787b86\]{--tw-text-opacity:1;color:rgb(120 123 134 / var(--tw-text-opacity, 1))}.text-\[\#7dd3fc\]{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-\[\#9598a1\]{--tw-text-opacity:1;color:rgb(149 152 161 / var(--tw-text-opacity, 1))}.text-\[\#d1d4dc\]{--tw-text-opacity:1;color:rgb(209 212 220 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.placeholder-\[\#787b86\]::placeholder{--tw-placeholder-opacity:1;color:rgb(120 123 134 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_\#38bdf8\]{--tw-shadow:0 0 8px #38bdf8;--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_1px_\#38bdf8\]{--tw-shadow:0 0 8px 1px #38bdf8;--tw-shadow-colored:0 0 8px 1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-500{transition-duration:500ms}.hover\:bg-\[\#1e53e5\]:hover{--tw-bg-opacity:1;background-color:rgb(30 83 229 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#2a2e39\]:hover{--tw-bg-opacity:1;background-color:rgb(42 46 57 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-\[\#2962ff\]:focus{--tw-border-opacity:1;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:px-4{padding-left:1rem;padding-right:1rem}}</style></head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-\[5\.5rem\]{left:5.5rem}.right-0{right:0px}.top-0{top:0px}.z-10{z-index:10}.z-50{z-index:50}.z-\[1\]{z-index:1}.z-\[2\]{z-index:2}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.-ml-\[1px\]{margin-left:-1px}.mb-0\.5{margin-bottom:0.125rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mb-1\.5{margin-bottom:0.375rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.\!h-6{height:1.5rem !important}.\!h-7{height:1.75rem !important}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-5{height:1.25rem}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-4{height:1rem}.h-full{height:100%}.max-h-32{max-height:8rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-5{width:1.25rem}.w-\[2px\]{width:2px}.w-full{width:100%}.w-1\.5{width:0.375rem}.w-20{width:5rem}.w-4{width:1rem}.min-w-0{min-width:0px}.max-w-\[430px\]{max-width:430px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.grid-cols-\[1fr_auto_1fr\]{grid-template-columns:1fr auto 1fr}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-l{border-top-left-radius:0.25rem;border-bottom-left-radius:0.25rem}.rounded-r{border-top-right-radius:0.25rem;border-bottom-right-radius:0.25rem}.border{border-width:1px}.border-t{border-top-width:1px}.\!border-\[\#2962ff\]{--tw-border-opacity:1 !important;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1)) !important}.border-\[\#26a69a\]\/65{border-color:rgb(38 166 154 / 0.65)}.border-\[\#2962ff\]\/45{border-color:rgb(41 98 255 / 0.45)}.border-\[\#2a2e39\]{--tw-border-opacity:1;border-color:rgb(42 46 57 / var(--tw-border-opacity, 1))}.border-\[\#2a2e39\]\/80{border-color:rgb(42 46 57 / 0.8)}.border-\[\#363a45\]{--tw-border-opacity:1;border-color:rgb(54 58 69 / var(--tw-border-opacity, 1))}.\!bg-\[\#1e222d\]{--tw-bg-opacity:1 !important;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1)) !important}.\!bg-\[\#2962ff\]{--tw-bg-opacity:1 !important;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1)) !important}.bg-\[\#089981\]\/40{background-color:rgb(8 153 129 / 0.4)}.bg-\[\#131722\]{--tw-bg-opacity:1;background-color:rgb(19 23 34 / var(--tw-bg-opacity, 1))}.bg-\[\#1e222d\]{--tw-bg-opacity:1;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1))}.bg-\[\#1e222d\]\/60{background-color:rgb(30 34 45 / 0.6)}.bg-\[\#2962ff\]{--tw-bg-opacity:1;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1))}.bg-\[\#38bdf8\]{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-\[\#5d606b\]{--tw-bg-opacity:1;background-color:rgb(93 96 107 / var(--tw-bg-opacity, 1))}.bg-\[\#7dd3fc\]{--tw-bg-opacity:1;background-color:rgb(125 211 252 / var(--tw-bg-opacity, 1))}.p-0\.5{padding:0.125rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-1\.5{padding:0.375rem}.\!px-2{padding-left:0.5rem !important;padding-right:0.5rem !important}.\!px-2\.5{padding-left:0.625rem !important;padding-right:0.625rem !important}.\!px-3{padding-left:0.75rem !important;padding-right:0.75rem !important}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.pb-1{padding-bottom:0.25rem}.pl-\[5\.5rem\]{padding-left:5.5rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.text-right{text-align:right}.\!text-\[10px\]{font-size:10px !important}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.text-\[12\.5px\]{font-size:12.5px}.text-\[12px\]{font-size:12px}.text-\[13\.5px\]{font-size:13.5px}.text-\[14\.5px\]{font-size:14.5px}.text-\[14px\]{font-size:14px}.text-\[16px\]{font-size:16px}.text-\[9\.5px\]{font-size:9.5px}.text-\[9px\]{font-size:9px}.text-\[19px\]{font-size:19px}.text-\[20px\]{font-size:20px}.text-\[22px\]{font-size:22px}.text-\[28px\]{font-size:28px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-tighter{letter-spacing:-0.05em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.\!text-white{--tw-text-opacity:1 !important;color:rgb(255 255 255 / var(--tw-text-opacity, 1)) !important}.text-\[\#26a69a\]{--tw-text-opacity:1;color:rgb(38 166 154 / var(--tw-text-opacity, 1))}.text-\[\#5d606b\]{--tw-text-opacity:1;color:rgb(93 96 107 / var(--tw-text-opacity, 1))}.text-\[\#60a5fa\]{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-\[\#787b86\]{--tw-text-opacity:1;color:rgb(120 123 134 / var(--tw-text-opacity, 1))}.text-\[\#7dd3fc\]{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-\[\#9598a1\]{--tw-text-opacity:1;color:rgb(149 152 161 / var(--tw-text-opacity, 1))}.text-\[\#d1d4dc\]{--tw-text-opacity:1;color:rgb(209 212 220 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.placeholder-\[\#787b86\]::placeholder{--tw-placeholder-opacity:1;color:rgb(120 123 134 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_\#38bdf8\]{--tw-shadow:0 0 8px #38bdf8;--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_1px_\#38bdf8\]{--tw-shadow:0 0 8px 1px #38bdf8;--tw-shadow-colored:0 0 8px 1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-500{transition-duration:500ms}.hover\:bg-\[\#1e53e5\]:hover{--tw-bg-opacity:1;background-color:rgb(30 83 229 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#2a2e39\]:hover{--tw-bg-opacity:1;background-color:rgb(42 46 57 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-\[\#2962ff\]:focus{--tw-border-opacity:1;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:px-4{padding-left:1rem;padding-right:1rem}}</style></head>
 <body class="py-3 px-2.5 sm:px-4 flex justify-center items-start">
   <!-- MAIN DESKTOP SIDE-GADGET CONTAINER -->
   <main class="relative z-10 w-full max-w-[430px] select-none">
@@ -1055,9 +1066,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="flex items-center gap-1 shrink-0">
         <button id="btnToggleHour" type="button" class="mac-icon-btn" title="Switch 12h / 24h Clock">12H</button>
         <button id="btnToggleUnit" type="button" class="mac-icon-btn" title="Switch °F / °C">°F</button>
-        <button id="btnToggleDetails" type="button" class="mac-icon-btn" title="Expand Live OANDA Market Details">
+        <button id="btnToggleDetails" type="button" class="mac-icon-btn active" title="Expand Live OANDA Market Details">
           <span>Details</span>
-          <svg id="detailsChevron" class="w-3 h-3 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" style="transform: rotate(0deg);">
+          <svg id="detailsChevron" class="w-3 h-3 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" style="transform: rotate(180deg);">
             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"></path>
           </svg>
         </button>
@@ -1079,7 +1090,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <span id="weatherConditionText" class="text-[#9598a1] truncate text-[11.5px]">Clear Night</span>
         </div>
         <div class="flex items-center gap-2 shrink-0 tabular-nums">
-          <span id="weatherMainTemp" class="text-[14px] font-bold text-white">51°</span>
+          <span id="weatherMainTemp" class="text-[14px] font-bold text-white">50°</span>
           <span id="weatherHiLo" class="text-[10.5px] text-[#787b86]">H:59° L:41°</span>
         </div>
       </div>
@@ -1097,12 +1108,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <!-- 5-Slot Upcoming Hourly Forecast -->
             <div id="hourlyForecastGrid" class="grid grid-cols-5 gap-1.5 pt-0.5 text-center">
-              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
-                <span class="text-[10px] text-[#787b86] font-medium">7PM</span>
-                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
-                <span class="text-[11px] font-bold text-white tabular-nums">50°</span>
-              </div>
-            
               <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
                 <span class="text-[10px] text-[#787b86] font-medium">8PM</span>
                 <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
@@ -1126,6 +1131,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
                 <span class="text-[11px] font-bold text-white tabular-nums">48°</span>
               </div>
+            
+              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
+                <span class="text-[10px] text-[#787b86] font-medium">12AM</span>
+                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
+                <span class="text-[11px] font-bold text-white tabular-nums">48°</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1144,7 +1155,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </div>
         <div class="text-right shrink-0 tabular-nums">
           <div id="overlapTimerLabel" class="text-[10px] font-medium text-[#787b86]">Overlap ends in:</div>
-          <div id="overlapTimerValue" class="text-[16px] font-extrabold text-[#7dd3fc] tracking-tight leading-snug">03:23:36</div>
+          <div id="overlapTimerValue" class="text-[16px] font-extrabold text-[#7dd3fc] tracking-tight leading-snug">02:57:21</div>
         </div>
       </div>
 
@@ -1169,22 +1180,25 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <section id="sessionsContainer" class="space-y-2"></section>
 
     <!-- 5. EXPANDABLE DETAILED VIEW (24H MAP, LIVE OANDA STREAM, CONVERTER + PIP CALC, HUB WEATHER) -->
-    <div id="detailsSection" class="details-collapse">
+    <div id="detailsSection" class="details-collapse open">
       <div class="details-collapse-inner space-y-2.5 pt-0.5">
 
         <!-- 5A. 24-HOUR UTC SESSION OVERLAP MAP -->
         <section class="glass-card p-3.5">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-[12.5px] font-bold text-white">24H Session Map (UTC)</h3>
-            <span id="utcNowLabel" class="text-[10.5px] font-semibold text-[#60a5fa] tabular-nums">UTC 02:36</span>
+            <span id="utcNowLabel" class="text-[10.5px] font-semibold text-[#60a5fa] tabular-nums">UTC 03:02</span>
           </div>
           <div class="glass-inset p-2.5">
             <div class="relative">
+              <!-- Harmonic Liquidity Shading Overlay Across 24H Track (Aligned to left-[5.5rem]) -->
+              <div id="liquidityOverlayTrack" class="pointer-events-none absolute top-0 bottom-0 left-[5.5rem] right-0 z-[1] rounded overflow-hidden"><div class="liquidity-shade-zone liquidity-dot-fade" style="position:absolute;top:0;bottom:0;left:0%;width:8.333333333333332%;background-color:rgba(148, 163, 184, 0.04);border-right:1px dashed rgba(148,163,184,0.14);"></div><div class="liquidity-shade-zone liquidity-dot-fade" style="position:absolute;top:0;bottom:0;left:87.5%;width:12.5%;background-color:rgba(148, 163, 184, 0.04);border-right:1px dashed rgba(148,163,184,0.14);"></div><div class="liquidity-shade-zone " style="position:absolute;top:0;bottom:0;left:8.333333333333332%;width:25%;background-color:rgba(41, 98, 255, 0.12);border-right:1px dashed rgba(148,163,184,0.14);"></div><div class="liquidity-shade-zone liquidity-dot-fade" style="position:absolute;top:0;bottom:0;left:33.33333333333333%;width:20.833333333333336%;background-color:rgba(41, 98, 255, 0.20);border-right:1px dashed rgba(148,163,184,0.14);"></div><div class="liquidity-shade-zone " style="position:absolute;top:0;bottom:0;left:54.166666666666664%;width:16.666666666666664%;background-color:rgba(8, 153, 129, 0.28);border-right:1px dashed rgba(148,163,184,0.14);"></div><div class="liquidity-shade-zone liquidity-dot-fade" style="position:absolute;top:0;bottom:0;left:70.83333333333334%;width:16.666666666666664%;background-color:rgba(38, 166, 154, 0.11);border-right:1px dashed rgba(148,163,184,0.14);"></div></div>
+
               <!-- Live Current UTC Marker Line (Aligned strictly to the track column after w-20 + gap-2 = 5.5rem) -->
               <div class="pointer-events-none absolute top-0 bottom-0 left-[5.5rem] right-0 z-10">
-                <div id="utcNowMarker" class="absolute top-0 bottom-0 w-[2px] -ml-[1px] bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" style="left: calc(10.83%);"></div>
+                <div id="utcNowMarker" class="absolute top-0 bottom-0 w-[2px] -ml-[1px] bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" style="left: calc(12.64%);"></div>
               </div>
-              <div id="timelineRows" class="space-y-1.5"></div>
+              <div id="timelineRows" class="relative z-[2] space-y-2 py-0.5"></div>
             </div>
             <div class="pl-[5.5rem] flex justify-between text-[9px] text-[#787b86] tabular-nums mt-2 pt-1 border-t border-[#2a2e39]">
               <span>00:00</span>
@@ -1193,56 +1207,72 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <span>18:00</span>
               <span>24:00</span>
             </div>
+
+            <!-- Compact Liquidity Tier & Volume Notes -->
+            <div class="mt-2 pt-2 border-t border-[#2a2e39]/80 space-y-1.5 text-[9.5px] text-[#9598a1]">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#089981]/40 border border-[#26a69a]/65 inline-block"></span>
+                  <span class="text-white font-semibold">Peak ~70%</span>
+                  <span>LDN·NY (13–17 UTC)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#2962ff]/22 border border-[#2962ff]/45 inline-block"></span>
+                  <span class="text-[#d1d4dc] font-semibold">Active ~20–35%</span>
+                  <span>TYO·HK / LDN</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm liquidity-dot-fade bg-[#1e222d]/60 border border-[#363a45] inline-block"></span>
+                  <span class="text-[#787b86] font-semibold">Thin &lt;5%</span>
+                  <span>Late US / Roll</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-[9px] text-[#787b86] tabular-nums">
+                <span>00–07 UTC: Asian &amp; HK (~18–24%)</span>
+                <span>08–12 UTC: EU/LDN (~28–35%)</span>
+                <span>13–17 UTC: LDN+NY (~65–72%)</span>
+                <span>18–23 UTC: NY Wind-Down (~12–18%)</span>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- 5B. LIVE TRADINGVIEW OANDA STREAMING QUOTES -->
+        <!-- 5B. LIVE FX RATES (TRADINGVIEW OANDA STREAM + PIPETTE TILES) -->
         <section class="glass-card p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#089981] live-dot"></span>
-              <h3 class="text-[12.5px] font-bold text-white">OANDA Live FX Feed</h3>
-              <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-[#131722] border border-[#2a2e39] text-[#787b86]">Pipettes · 3s</span>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-[12.5px] font-bold text-white leading-tight">Live Major FX Rates</h3>
+              <span id="fxFeedStatus" class="text-[9.5px] text-[#26a69a] font-medium tabular-nums">Live 3s · 19:02:38</span>
             </div>
             <div class="flex items-center gap-1">
-              <button id="btnToggleFxView" type="button" class="mac-icon-btn !h-5 !px-2 !text-[10px]" title="Switch between Live Pipette Tiles &amp; TradingView OANDA Table">TV Table</button>
-              <button id="btnRefreshFx" type="button" class="mac-icon-btn !h-5 !px-2 !text-[10px]" title="Reload Live OANDA Stream">Sync</button>
+              <button id="btnToggleFxView" type="button" class="mac-icon-btn !h-6 !px-2 !text-[10px]">TV Table</button>
+              <button id="btnRefreshFx" type="button" class="mac-icon-btn !h-6 !px-2 !text-[10px]">Refresh</button>
             </div>
           </div>
 
-          <!-- Official TradingView Live OANDA Quotes Embed -->
-          <div id="tvOandaWrapper" class="hidden glass-inset overflow-hidden p-1">
-            <div id="tvOandaWidgetContainer" class="tradingview-widget-container w-full min-h-[255px]" style="width: 100%; height: 265px;"></div>
-          </div>
-
-          <!-- Live 3s Pipette Tiles View -->
           <div id="backupTilesWrapper">
-            <div class="flex items-center justify-end mb-1.5">
-              <span id="fxFeedStatus" class="text-[10px] text-[#787b86] tabular-nums">Live 3s · 18:36:22</span>
-            </div>
-            <div id="forexPairsGrid" class="grid grid-cols-2 gap-2"></div>
+            <div id="forexPairsGrid" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <div id="tvOandaWrapper" class="hidden glass-inset overflow-hidden">
+            <div id="tvOandaWidgetContainer"></div>
           </div>
         </section>
 
-        <!-- 5C. INTEGRATED LIVE CROSS CONVERTER & PIP CALCULATOR -->
+        <!-- 5C. CURRENCY CONVERTER & LIVE PIP CALCULATOR -->
         <section class="glass-card p-3.5">
-          <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
             <h3 class="text-[12.5px] font-bold text-white">FX Desk Tools</h3>
             <div class="inline-flex rounded-md bg-[#131722] p-0.5 border border-[#2a2e39]">
-              <button id="tabBtnConverter" type="button" class="px-2.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#2962ff] text-white transition-colors cursor-pointer">
-                Converter
-              </button>
-              <button id="tabBtnPipCalc" type="button" class="px-2.5 py-0.5 rounded text-[10.5px] font-semibold text-[#9598a1] hover:text-white transition-colors cursor-pointer">
-                Pip Calculator
-              </button>
+              <button id="tabBtnConverter" type="button" class="px-2.5 py-0.5 rounded text-[10.5px] font-semibold bg-[#2962ff] text-white transition-colors cursor-pointer">Converter</button>
+              <button id="tabBtnPipCalc" type="button" class="px-2.5 py-0.5 rounded text-[10.5px] font-semibold text-[#9598a1] hover:text-white transition-colors cursor-pointer">Pip Calc</button>
             </div>
           </div>
 
-          <!-- Tab 1: Live Currency Converter -->
+          <!-- Converter Tab -->
           <div id="paneConverter" class="space-y-2">
-            <div class="grid grid-cols-12 gap-1.5 items-center">
-              <input id="convAmount" type="number" value="1000" min="0" step="any" class="col-span-5 glass-inset px-2.5 py-1.5 text-[12px] font-semibold text-white tabular-nums focus:outline-none focus:border-[#2962ff]">
-              <select id="convFrom" class="col-span-3 glass-inset px-1.5 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+              <select id="convFrom" class="glass-inset px-2 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none focus:border-[#2962ff]">
                 <option value="USD" selected="">USD</option>
                 <option value="EUR">EUR</option>
                 <option value="GBP">GBP</option>
@@ -1252,8 +1282,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <option value="HKD">HKD</option>
                 <option value="CHF">CHF</option>
               </select>
-              <button id="btnSwapConv" type="button" class="col-span-1 mac-icon-btn !px-0 justify-center" title="Swap Currencies">⇄</button>
-              <select id="convTo" class="col-span-3 glass-inset px-1.5 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none">
+              <button id="btnSwapConv" type="button" class="mac-icon-btn !h-7 !px-2" title="Swap Currencies">⇄</button>
+              <select id="convTo" class="glass-inset px-2 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none focus:border-[#2962ff]">
                 <option value="EUR" selected="">EUR</option>
                 <option value="USD">USD</option>
                 <option value="GBP">GBP</option>
@@ -1264,32 +1294,33 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <option value="CHF">CHF</option>
               </select>
             </div>
-            <div class="glass-inset px-3 py-2 flex items-center justify-between tabular-nums">
-              <span id="convRateHint" class="text-[10.5px] text-[#787b86]">1 USD = 0.9362<sup class="pipette-sup">6</sup> EUR</span>
-              <span id="convResult" class="text-[14px] font-bold text-white">936.26 EUR</span>
+
+            <div class="grid grid-cols-2 gap-1.5 items-center">
+              <input id="convAmount" type="number" step="any" value="1000" class="glass-inset px-2.5 py-1.5 text-[12px] font-bold text-white tabular-nums focus:outline-none focus:border-[#2962ff]">
+              <div class="glass-inset px-2.5 py-1.5 text-right tabular-nums">
+                <div id="convResult" class="text-[12.5px] font-extrabold text-[#26a69a]">936.40 EUR</div>
+                <div id="convRateHint" class="text-[9.5px] text-[#787b86]">1 USD = 0.9364<sup class="pipette-sup">0</sup> EUR</div>
+              </div>
             </div>
           </div>
 
-          <!-- Tab 2: Live Pip Calculator -->
+          <!-- Pip Calculator Tab -->
           <div id="panePipCalc" class="hidden space-y-2">
-            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div class="grid grid-cols-2 gap-1.5">
               <div>
-                <label class="block text-[10px] text-[#787b86] mb-0.5">Pair</label>
-                <select id="pipPair" class="w-full glass-inset px-2 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none">
+                <label class="block text-[9.5px] text-[#787b86] mb-0.5">Pair</label>
+                <select id="pipPair" class="w-full glass-inset px-2 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none focus:border-[#2962ff]">
                   <option value="EUR/USD" selected="">EUR/USD</option>
                   <option value="GBP/USD">GBP/USD</option>
                   <option value="USD/JPY">USD/JPY</option>
                   <option value="AUD/USD">AUD/USD</option>
                   <option value="USD/CAD">USD/CAD</option>
                   <option value="USD/HKD">USD/HKD</option>
-                  <option value="USD/CHF">USD/CHF</option>
-                  <option value="EUR/JPY">EUR/JPY</option>
-                  <option value="GBP/JPY">GBP/JPY</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[10px] text-[#787b86] mb-0.5">Account Currency</label>
-                <select id="pipAcctCurr" class="w-full glass-inset px-2 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none">
+                <label class="block text-[9.5px] text-[#787b86] mb-0.5">Account</label>
+                <select id="pipAcctCurr" class="w-full glass-inset px-2 py-1.5 text-[11.5px] font-semibold text-white focus:outline-none focus:border-[#2962ff]">
                   <option value="USD" selected="">USD ($)</option>
                   <option value="EUR">EUR (€)</option>
                   <option value="GBP">GBP (£)</option>
@@ -1297,23 +1328,27 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                   <option value="CAD">CAD (C$)</option>
                 </select>
               </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
               <div>
-                <label class="block text-[10px] text-[#787b86] mb-0.5">Lot Size (1.00 = 100k)</label>
-                <input id="pipLots" type="number" value="1.00" min="0.01" step="0.01" class="w-full glass-inset px-2.5 py-1.5 text-[11.5px] font-semibold text-white tabular-nums focus:outline-none focus:border-[#2962ff]">
+                <label class="block text-[9.5px] text-[#787b86] mb-0.5">Lot Size (1.00 = 100k)</label>
+                <input id="pipLots" type="number" step="0.01" min="0.01" value="1.00" class="w-full glass-inset px-2.5 py-1 text-[12px] font-bold text-white tabular-nums focus:outline-none focus:border-[#2962ff]">
               </div>
               <div>
-                <label class="block text-[10px] text-[#787b86] mb-0.5">Pip Target</label>
-                <input id="pipCount" type="number" value="20" min="1" step="1" class="w-full glass-inset px-2.5 py-1.5 text-[11.5px] font-semibold text-white tabular-nums focus:outline-none focus:border-[#2962ff]">
+                <label class="block text-[9.5px] text-[#787b86] mb-0.5">Pip Move</label>
+                <input id="pipCount" type="number" step="1" min="0" value="20" class="w-full glass-inset px-2.5 py-1 text-[12px] font-bold text-white tabular-nums focus:outline-none focus:border-[#2962ff]">
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-1.5 tabular-nums">
-              <div class="glass-inset px-2.5 py-2">
-                <div class="text-[10px] text-[#787b86]">1 Pip Value</div>
-                <div id="pipSingleValue" class="text-[13.5px] font-bold text-white mt-0.5">$10.00</div>
+
+            <div class="glass-inset p-2 flex items-center justify-between tabular-nums">
+              <div>
+                <div class="text-[9.5px] text-[#787b86]">1 Pip Value</div>
+                <div id="pipSingleValue" class="text-[12px] font-bold text-white">$10.00</div>
               </div>
-              <div class="glass-inset px-2.5 py-2">
-                <div id="pipTargetLabel" class="text-[10px] text-[#787b86]">20 Pips Total</div>
-                <div id="pipTotalValue" class="text-[13.5px] font-bold text-[#26a69a] mt-0.5">$200.00</div>
+              <div class="text-right">
+                <div id="pipTargetLabel" class="text-[9.5px] text-[#787b86]">20 Pips Total</div>
+                <div id="pipTotalValue" class="text-[13.5px] font-extrabold text-[#26a69a]">$200.00</div>
               </div>
             </div>
           </div>
@@ -2287,6 +2322,31 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const pct = (utcHours / 24) * 100;
         document.getElementById('utcNowMarker').style.left = `calc(${pct.toFixed(2)}%)`;
         document.getElementById('utcNowLabel').textContent = `UTC ${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`;
+
+        // Render Harmonic Liquidity Shading Quadrants / Bands Across 24H UTC Window
+        const liqOverlay = document.getElementById('liquidityOverlayTrack');
+        if (liqOverlay) {
+          const bands = [
+            // Low-liquidity dotted fade zones (very light fill + slate dot texture)
+            { start: 0, end: 2, bg: 'rgba(148, 163, 184, 0.04)', dotted: true },
+            { start: 21, end: 24, bg: 'rgba(148, 163, 184, 0.04)', dotted: true },
+            // Moderate Asian / Tokyo-HK liquidity (soft TradingView blue)
+            { start: 2, end: 8, bg: 'rgba(41, 98, 255, 0.12)', dotted: false },
+            // London / European build-up (medium TradingView blue + subtle dot fade)
+            { start: 8, end: 13, bg: 'rgba(41, 98, 255, 0.20)', dotted: true },
+            // Peak London + New York Overlap (~70% global FX turnover in TradingView teal/emerald)
+            { start: 13, end: 17, bg: 'rgba(8, 153, 129, 0.28)', dotted: false },
+            // New York afternoon taper (soft teal-slate fade)
+            { start: 17, end: 21, bg: 'rgba(38, 166, 154, 0.11)', dotted: true }
+          ];
+
+          liqOverlay.innerHTML = bands.map(b => {
+            const left = (b.start / 24) * 100;
+            const width = ((b.end - b.start) / 24) * 100;
+            const dotClass = b.dotted ? 'liquidity-dot-fade' : '';
+            return `<div class="liquidity-shade-zone ${dotClass}" style="position:absolute;top:0;bottom:0;left:${left}%;width:${width}%;background-color:${b.bg};border-right:1px dashed rgba(148,163,184,0.14);"></div>`;
+          }).join('');
+        }
 
         for (const s of APP_CONFIG.SESSIONS) {
           const track = document.getElementById(`tl-track-${s.id}`);
