@@ -1,777 +1,13 @@
 <!DOCTYPE html>
-<!-- FX Weather & World Clock Gadget | Default Baseline: Version 1.03 -->
-<html lang="en" style="--sky-accent: rgba(8, 153, 129, 0.06);"><head><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<!-- FX Weather & World Clock Gadget | Official Locked Baseline: Version 1.04 -->
+<html lang="en" style="--sky-accent: rgba(41, 98, 255, 0.09);"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FX World Clock">
   <meta name="theme-color" content="#131722">
-  <title>FX World Clock — TradingView · OANDA Edition (v1.03)</title>
+  <title>FX World Clock — TradingView · OANDA Edition (v1.04)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -1050,7 +286,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       transition: opacity 0.25s ease;
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-\[5\.5rem\]{left:5.5rem}.right-0{right:0px}.top-0{top:0px}.z-10{z-index:10}.z-50{z-index:50}.z-\[1\]{z-index:1}.z-\[2\]{z-index:2}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.-ml-\[1px\]{margin-left:-1px}.mb-0\.5{margin-bottom:0.125rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mb-1\.5{margin-bottom:0.375rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.\!h-6{height:1.5rem !important}.\!h-7{height:1.75rem !important}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-5{height:1.25rem}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-4{height:1rem}.h-full{height:100%}.max-h-32{max-height:8rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-5{width:1.25rem}.w-\[2px\]{width:2px}.w-full{width:100%}.w-1\.5{width:0.375rem}.w-20{width:5rem}.w-4{width:1rem}.min-w-0{min-width:0px}.max-w-\[430px\]{max-width:430px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.grid-cols-\[1fr_auto_1fr\]{grid-template-columns:1fr auto 1fr}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-l{border-top-left-radius:0.25rem;border-bottom-left-radius:0.25rem}.rounded-r{border-top-right-radius:0.25rem;border-bottom-right-radius:0.25rem}.border{border-width:1px}.border-t{border-top-width:1px}.\!border-\[\#2962ff\]{--tw-border-opacity:1 !important;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1)) !important}.border-\[\#26a69a\]\/65{border-color:rgb(38 166 154 / 0.65)}.border-\[\#2962ff\]\/45{border-color:rgb(41 98 255 / 0.45)}.border-\[\#2a2e39\]{--tw-border-opacity:1;border-color:rgb(42 46 57 / var(--tw-border-opacity, 1))}.border-\[\#2a2e39\]\/80{border-color:rgb(42 46 57 / 0.8)}.border-\[\#363a45\]{--tw-border-opacity:1;border-color:rgb(54 58 69 / var(--tw-border-opacity, 1))}.\!bg-\[\#1e222d\]{--tw-bg-opacity:1 !important;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1)) !important}.\!bg-\[\#2962ff\]{--tw-bg-opacity:1 !important;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1)) !important}.bg-\[\#089981\]\/40{background-color:rgb(8 153 129 / 0.4)}.bg-\[\#131722\]{--tw-bg-opacity:1;background-color:rgb(19 23 34 / var(--tw-bg-opacity, 1))}.bg-\[\#1e222d\]{--tw-bg-opacity:1;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1))}.bg-\[\#1e222d\]\/60{background-color:rgb(30 34 45 / 0.6)}.bg-\[\#2962ff\]{--tw-bg-opacity:1;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1))}.bg-\[\#38bdf8\]{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-\[\#5d606b\]{--tw-bg-opacity:1;background-color:rgb(93 96 107 / var(--tw-bg-opacity, 1))}.bg-\[\#7dd3fc\]{--tw-bg-opacity:1;background-color:rgb(125 211 252 / var(--tw-bg-opacity, 1))}.p-0\.5{padding:0.125rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-1\.5{padding:0.375rem}.\!px-2{padding-left:0.5rem !important;padding-right:0.5rem !important}.\!px-2\.5{padding-left:0.625rem !important;padding-right:0.625rem !important}.\!px-3{padding-left:0.75rem !important;padding-right:0.75rem !important}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.pb-1{padding-bottom:0.25rem}.pl-\[5\.5rem\]{padding-left:5.5rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.text-right{text-align:right}.\!text-\[10px\]{font-size:10px !important}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.text-\[12\.5px\]{font-size:12.5px}.text-\[12px\]{font-size:12px}.text-\[13\.5px\]{font-size:13.5px}.text-\[14\.5px\]{font-size:14.5px}.text-\[14px\]{font-size:14px}.text-\[16px\]{font-size:16px}.text-\[9\.5px\]{font-size:9.5px}.text-\[9px\]{font-size:9px}.text-\[19px\]{font-size:19px}.text-\[20px\]{font-size:20px}.text-\[22px\]{font-size:22px}.text-\[28px\]{font-size:28px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-tighter{letter-spacing:-0.05em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.\!text-white{--tw-text-opacity:1 !important;color:rgb(255 255 255 / var(--tw-text-opacity, 1)) !important}.text-\[\#26a69a\]{--tw-text-opacity:1;color:rgb(38 166 154 / var(--tw-text-opacity, 1))}.text-\[\#5d606b\]{--tw-text-opacity:1;color:rgb(93 96 107 / var(--tw-text-opacity, 1))}.text-\[\#60a5fa\]{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-\[\#787b86\]{--tw-text-opacity:1;color:rgb(120 123 134 / var(--tw-text-opacity, 1))}.text-\[\#7dd3fc\]{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-\[\#9598a1\]{--tw-text-opacity:1;color:rgb(149 152 161 / var(--tw-text-opacity, 1))}.text-\[\#d1d4dc\]{--tw-text-opacity:1;color:rgb(209 212 220 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.placeholder-\[\#787b86\]::placeholder{--tw-placeholder-opacity:1;color:rgb(120 123 134 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_\#38bdf8\]{--tw-shadow:0 0 8px #38bdf8;--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_1px_\#38bdf8\]{--tw-shadow:0 0 8px 1px #38bdf8;--tw-shadow-colored:0 0 8px 1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-500{transition-duration:500ms}.hover\:bg-\[\#1e53e5\]:hover{--tw-bg-opacity:1;background-color:rgb(30 83 229 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#2a2e39\]:hover{--tw-bg-opacity:1;background-color:rgb(42 46 57 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-\[\#2962ff\]:focus{--tw-border-opacity:1;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:px-4{padding-left:1rem;padding-right:1rem}}</style></head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-0{bottom:0px}.left-\[5\.5rem\]{left:5.5rem}.right-0{right:0px}.top-0{top:0px}.z-10{z-index:10}.z-50{z-index:50}.z-\[1\]{z-index:1}.z-\[2\]{z-index:2}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.-ml-\[1px\]{margin-left:-1px}.mb-0\.5{margin-bottom:0.125rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mb-1\.5{margin-bottom:0.375rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.\!h-6{height:1.5rem !important}.\!h-7{height:1.75rem !important}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-5{height:1.25rem}.h-1{height:0.25rem}.h-1\.5{height:0.375rem}.h-4{height:1rem}.h-full{height:100%}.max-h-32{max-height:8rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-36{width:9rem}.w-5{width:1.25rem}.w-\[2px\]{width:2px}.w-full{width:100%}.w-1\.5{width:0.375rem}.w-20{width:5rem}.w-4{width:1rem}.min-w-0{min-width:0px}.max-w-\[430px\]{max-width:430px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.grid-cols-\[1fr_auto_1fr\]{grid-template-columns:1fr auto 1fr}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-l{border-top-left-radius:0.25rem;border-bottom-left-radius:0.25rem}.rounded-r{border-top-right-radius:0.25rem;border-bottom-right-radius:0.25rem}.border{border-width:1px}.border-t{border-top-width:1px}.\!border-\[\#2962ff\]{--tw-border-opacity:1 !important;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1)) !important}.border-\[\#26a69a\]\/65{border-color:rgb(38 166 154 / 0.65)}.border-\[\#2962ff\]\/45{border-color:rgb(41 98 255 / 0.45)}.border-\[\#2a2e39\]{--tw-border-opacity:1;border-color:rgb(42 46 57 / var(--tw-border-opacity, 1))}.border-\[\#2a2e39\]\/80{border-color:rgb(42 46 57 / 0.8)}.border-\[\#363a45\]{--tw-border-opacity:1;border-color:rgb(54 58 69 / var(--tw-border-opacity, 1))}.border-purple-400\/45{border-color:rgb(192 132 252 / 0.45)}.\!bg-\[\#1e222d\]{--tw-bg-opacity:1 !important;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1)) !important}.\!bg-\[\#2962ff\]{--tw-bg-opacity:1 !important;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1)) !important}.bg-\[\#089981\]\/40{background-color:rgb(8 153 129 / 0.4)}.bg-\[\#131722\]{--tw-bg-opacity:1;background-color:rgb(19 23 34 / var(--tw-bg-opacity, 1))}.bg-\[\#1e222d\]{--tw-bg-opacity:1;background-color:rgb(30 34 45 / var(--tw-bg-opacity, 1))}.bg-\[\#1e222d\]\/60{background-color:rgb(30 34 45 / 0.6)}.bg-\[\#2962ff\]{--tw-bg-opacity:1;background-color:rgb(41 98 255 / var(--tw-bg-opacity, 1))}.bg-\[\#38bdf8\]{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-\[\#fde047\]{--tw-bg-opacity:1;background-color:rgb(253 224 71 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-\[\#5d606b\]{--tw-bg-opacity:1;background-color:rgb(93 96 107 / var(--tw-bg-opacity, 1))}.bg-\[\#7dd3fc\]{--tw-bg-opacity:1;background-color:rgb(125 211 252 / var(--tw-bg-opacity, 1))}.bg-purple-500\/15{background-color:rgb(168 85 247 / 0.15)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-1\.5{padding:0.375rem}.\!px-2{padding-left:0.5rem !important;padding-right:0.5rem !important}.\!px-2\.5{padding-left:0.625rem !important;padding-right:0.625rem !important}.\!px-3{padding-left:0.75rem !important;padding-right:0.75rem !important}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.pb-1{padding-bottom:0.25rem}.pl-\[5\.5rem\]{padding-left:5.5rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.\!text-\[10px\]{font-size:10px !important}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.text-\[12\.5px\]{font-size:12.5px}.text-\[12px\]{font-size:12px}.text-\[13\.5px\]{font-size:13.5px}.text-\[14\.5px\]{font-size:14.5px}.text-\[14px\]{font-size:14px}.text-\[16px\]{font-size:16px}.text-\[9\.5px\]{font-size:9.5px}.text-\[9px\]{font-size:9px}.text-\[19px\]{font-size:19px}.text-\[20px\]{font-size:20px}.text-\[22px\]{font-size:22px}.text-\[28px\]{font-size:28px}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.leading-none{line-height:1}.tracking-tight{letter-spacing:-0.025em}.tracking-tighter{letter-spacing:-0.05em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.\!text-white{--tw-text-opacity:1 !important;color:rgb(255 255 255 / var(--tw-text-opacity, 1)) !important}.text-\[\#26a69a\]{--tw-text-opacity:1;color:rgb(38 166 154 / var(--tw-text-opacity, 1))}.text-\[\#5d606b\]{--tw-text-opacity:1;color:rgb(93 96 107 / var(--tw-text-opacity, 1))}.text-\[\#60a5fa\]{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-\[\#787b86\]{--tw-text-opacity:1;color:rgb(120 123 134 / var(--tw-text-opacity, 1))}.text-\[\#7dd3fc\]{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-\[\#9598a1\]{--tw-text-opacity:1;color:rgb(149 152 161 / var(--tw-text-opacity, 1))}.text-\[\#d1d4dc\]{--tw-text-opacity:1;color:rgb(209 212 220 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-\[\#6b97ff\]{--tw-text-opacity:1;color:rgb(107 151 255 / var(--tw-text-opacity, 1))}.text-\[\#c084fc\]{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.placeholder-\[\#787b86\]::placeholder{--tw-placeholder-opacity:1;color:rgb(120 123 134 / var(--tw-placeholder-opacity, 1))}.opacity-75{opacity:0.75}.opacity-80{opacity:0.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_10px_1px_\#facc15\]{--tw-shadow:0 0 10px 1px #facc15;--tw-shadow-colored:0 0 10px 1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_\#38bdf8\]{--tw-shadow:0 0 8px #38bdf8;--tw-shadow-colored:0 0 8px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_8px_1px_\#38bdf8\]{--tw-shadow:0 0 8px 1px #38bdf8;--tw-shadow-colored:0 0 8px 1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-500{transition-duration:500ms}.hover\:bg-\[\#1e53e5\]:hover{--tw-bg-opacity:1;background-color:rgb(30 83 229 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#2a2e39\]:hover{--tw-bg-opacity:1;background-color:rgb(42 46 57 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-\[\#2962ff\]:focus{--tw-border-opacity:1;border-color:rgb(41 98 255 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:px-4{padding-left:1rem;padding-right:1rem}}</style></head>
 <body class="py-3 px-2.5 sm:px-4 flex justify-center items-start">
   <!-- MAIN DESKTOP SIDE-GADGET CONTAINER -->
   <main class="relative z-10 w-full max-w-[430px] select-none">
@@ -1060,15 +296,41 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-[#2962ff] text-white text-[10px] font-black tracking-tighter shrink-0">FX</span>
         <span class="text-[11.5px] font-bold tracking-wide uppercase text-[#d1d4dc] truncate">World Clock</span>
-        <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[#60a5fa] tracking-tight shrink-0" title="TradingView UI + Live OANDA Feed (BetaTest v1.03)">v1.03 OANDA</span>
+        <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-[#1e222d] border border-[#2a2e39] text-[#60a5fa] tracking-tight shrink-0" title="TradingView UI + Live OANDA Feed (v1.04)">v1.04 OANDA</span>
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
+        <div id="tzSelectorWrap" class="relative">
+          <button id="btnToggleTz" type="button" class="mac-icon-btn !px-2" title="Select US Timezone (Auto Location, Pacific, Central, Eastern)">
+            <span id="tzCurrentLabel">LOC</span>
+            <svg class="w-2.5 h-2.5 opacity-80" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+          <div id="tzMenu" class="hidden absolute right-0 mt-1 w-36 glass-card !bg-[#1e222d] p-1 z-50 border border-[#363a45] shadow-2xl">
+            <button type="button" data-tz="auto" class="tz-option w-full text-left px-2 py-1.5 rounded text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer bg-[#2962ff] text-white">
+              <span>Auto (Local)</span>
+              <span class="text-[9.5px] opacity-75">LOC</span>
+            </button>
+            <button type="button" data-tz="America/Los_Angeles" class="tz-option w-full text-left px-2 py-1.5 rounded text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer text-[#d1d4dc] hover:bg-[#2a2e39] hover:text-white">
+              <span>Pacific</span>
+              <span class="text-[9.5px] opacity-75">PT</span>
+            </button>
+            <button type="button" data-tz="America/Chicago" class="tz-option w-full text-left px-2 py-1.5 rounded text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer text-[#d1d4dc] hover:bg-[#2a2e39] hover:text-white">
+              <span>Central</span>
+              <span class="text-[9.5px] opacity-75">CT</span>
+            </button>
+            <button type="button" data-tz="America/New_York" class="tz-option w-full text-left px-2 py-1.5 rounded text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer text-[#d1d4dc] hover:bg-[#2a2e39] hover:text-white">
+              <span>Eastern</span>
+              <span class="text-[9.5px] opacity-75">ET</span>
+            </button>
+          </div>
+        </div>
         <button id="btnToggleHour" type="button" class="mac-icon-btn" title="Switch 12h / 24h Clock">12H</button>
         <button id="btnToggleUnit" type="button" class="mac-icon-btn" title="Switch °F / °C">°F</button>
-        <button id="btnToggleDetails" type="button" class="mac-icon-btn active" title="Expand Live OANDA Market Details">
+        <button id="btnToggleDetails" type="button" class="mac-icon-btn" title="Expand Live OANDA Market Details">
           <span>Details</span>
-          <svg id="detailsChevron" class="w-3 h-3 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" style="transform: rotate(180deg);">
+          <svg id="detailsChevron" class="w-3 h-3 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor" style="transform: rotate(0deg);">
             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"></path>
           </svg>
         </button>
@@ -1084,14 +346,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <section id="weatherPill" class="glass-card interactive-pill px-3 py-2 mb-2">
       <div class="flex items-center justify-between gap-2 text-[12px]">
         <div class="flex items-center gap-2 min-w-0">
-          <div id="weatherMainIcon" class="w-5 h-5 shrink-0 flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
+          <div id="weatherMainIcon" class="w-5 h-5 shrink-0 flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#fbbf24"></circle><g stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></g></svg></div>
           <span id="weatherCityLabel" class="font-semibold text-white truncate">San Francisco</span>
           <span class="text-[#5d606b]">·</span>
-          <span id="weatherConditionText" class="text-[#9598a1] truncate text-[11.5px]">Clear Night</span>
+          <span id="weatherConditionText" class="text-[#9598a1] truncate text-[11.5px]">Clear</span>
         </div>
         <div class="flex items-center gap-2 shrink-0 tabular-nums">
-          <span id="weatherMainTemp" class="text-[14px] font-bold text-white">50°</span>
-          <span id="weatherHiLo" class="text-[10.5px] text-[#787b86]">H:59° L:41°</span>
+          <span id="weatherMainTemp" class="text-[14px] font-bold text-white">57°</span>
+          <span id="weatherHiLo" class="text-[10.5px] text-[#787b86]">H:57° L:44°</span>
         </div>
       </div>
 
@@ -1109,33 +371,33 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <!-- 5-Slot Upcoming Hourly Forecast -->
             <div id="hourlyForecastGrid" class="grid grid-cols-5 gap-1.5 pt-0.5 text-center">
               <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
-                <span class="text-[10px] text-[#787b86] font-medium">8PM</span>
+                <span class="text-[10px] text-[#787b86] font-medium">3PM</span>
+                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#fbbf24"></circle><g stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></g></svg></div>
+                <span class="text-[11px] font-bold text-white tabular-nums">57°</span>
+              </div>
+            
+              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
+                <span class="text-[10px] text-[#787b86] font-medium">4PM</span>
+                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#fbbf24"></circle><g stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></g></svg></div>
+                <span class="text-[11px] font-bold text-white tabular-nums">56°</span>
+              </div>
+            
+              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
+                <span class="text-[10px] text-[#787b86] font-medium">5PM</span>
+                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
+                <span class="text-[11px] font-bold text-white tabular-nums">52°</span>
+              </div>
+            
+              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
+                <span class="text-[10px] text-[#787b86] font-medium">6PM</span>
+                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
+                <span class="text-[11px] font-bold text-white tabular-nums">51°</span>
+              </div>
+            
+              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
+                <span class="text-[10px] text-[#787b86] font-medium">7PM</span>
                 <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
                 <span class="text-[11px] font-bold text-white tabular-nums">50°</span>
-              </div>
-            
-              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
-                <span class="text-[10px] text-[#787b86] font-medium">9PM</span>
-                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
-                <span class="text-[11px] font-bold text-white tabular-nums">49°</span>
-              </div>
-            
-              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
-                <span class="text-[10px] text-[#787b86] font-medium">10PM</span>
-                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
-                <span class="text-[11px] font-bold text-white tabular-nums">49°</span>
-              </div>
-            
-              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
-                <span class="text-[10px] text-[#787b86] font-medium">11PM</span>
-                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
-                <span class="text-[11px] font-bold text-white tabular-nums">48°</span>
-              </div>
-            
-              <div class="glass-inset py-1.5 px-1 flex flex-col items-center">
-                <span class="text-[10px] text-[#787b86] font-medium">12AM</span>
-                <div class="my-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="#93c5fd"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg></div>
-                <span class="text-[11px] font-bold text-white tabular-nums">48°</span>
               </div>
             </div>
           </div>
@@ -1148,14 +410,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 mb-0.5">
-            <span id="overlapDot" class="w-2 h-2 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8] live-dot shrink-0"></span>
-            <span id="overlapTag" class="text-[9.5px] font-bold uppercase tracking-wider text-[#7dd3fc]">3-MARKET OVERLAP LIVE</span>
+            <span id="overlapDot" class="w-2 h-2 rounded-full bg-[#2962ff] shrink-0"></span>
+            <span id="overlapTag" class="text-[9.5px] font-bold uppercase tracking-wider text-[#6b97ff]">SINGLE SESSION ACTIVE</span>
           </div>
-          <div id="overlapTitle" class="text-[14.5px] font-bold text-white truncate leading-snug">Sydney · Tokyo · Hong Kong Overlap</div>
+          <div id="overlapTitle" class="text-[14.5px] font-bold text-white truncate leading-snug">Sydney Session Open (Next: Sydney · Tokyo)</div>
         </div>
         <div class="text-right shrink-0 tabular-nums">
-          <div id="overlapTimerLabel" class="text-[10px] font-medium text-[#787b86]">Overlap ends in:</div>
-          <div id="overlapTimerValue" class="text-[16px] font-extrabold text-[#7dd3fc] tracking-tight leading-snug">02:57:21</div>
+          <div id="overlapTimerLabel" class="text-[10px] font-medium text-[#787b86]">Next overlap in:</div>
+          <div id="overlapTimerValue" class="text-[16px] font-extrabold text-white tracking-tight leading-snug">01:08:33</div>
         </div>
       </div>
 
@@ -1180,14 +442,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <section id="sessionsContainer" class="space-y-2"></section>
 
     <!-- 5. EXPANDABLE DETAILED VIEW (24H MAP, LIVE OANDA STREAM, CONVERTER + PIP CALC, HUB WEATHER) -->
-    <div id="detailsSection" class="details-collapse open">
+    <div id="detailsSection" class="details-collapse">
       <div class="details-collapse-inner space-y-2.5 pt-0.5">
 
         <!-- 5A. 24-HOUR UTC SESSION OVERLAP MAP -->
         <section class="glass-card p-3.5">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-[12.5px] font-bold text-white">24H Session Map (UTC)</h3>
-            <span id="utcNowLabel" class="text-[10.5px] font-semibold text-[#60a5fa] tabular-nums">UTC 03:02</span>
+            <span id="utcNowLabel" class="text-[10.5px] font-semibold text-[#60a5fa] tabular-nums">UTC 22:51</span>
           </div>
           <div class="glass-inset p-2.5">
             <div class="relative">
@@ -1196,7 +458,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
               <!-- Live Current UTC Marker Line (Aligned strictly to the track column after w-20 + gap-2 = 5.5rem) -->
               <div class="pointer-events-none absolute top-0 bottom-0 left-[5.5rem] right-0 z-10">
-                <div id="utcNowMarker" class="absolute top-0 bottom-0 w-[2px] -ml-[1px] bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" style="left: calc(12.64%);"></div>
+                <div id="utcNowMarker" class="absolute top-0 bottom-0 w-[2px] -ml-[1px] bg-[#fde047] shadow-[0_0_10px_1px_#facc15]" style="left: calc(95.21%);"></div>
               </div>
               <div id="timelineRows" class="relative z-[2] space-y-2 py-0.5"></div>
             </div>
@@ -1242,7 +504,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="flex items-center justify-between gap-2 mb-2">
             <div>
               <h3 class="text-[12.5px] font-bold text-white leading-tight">Live Major FX Rates</h3>
-              <span id="fxFeedStatus" class="text-[9.5px] text-[#26a69a] font-medium tabular-nums">Live 3s · 19:02:38</span>
+              <span id="fxFeedStatus" class="text-[9.5px] text-[#26a69a] font-medium tabular-nums">Live 3s · 14:51:27</span>
             </div>
             <div class="flex items-center gap-1">
               <button id="btnToggleFxView" type="button" class="mac-icon-btn !h-6 !px-2 !text-[10px]">TV Table</button>
@@ -1298,8 +560,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <div class="grid grid-cols-2 gap-1.5 items-center">
               <input id="convAmount" type="number" step="any" value="1000" class="glass-inset px-2.5 py-1.5 text-[12px] font-bold text-white tabular-nums focus:outline-none focus:border-[#2962ff]">
               <div class="glass-inset px-2.5 py-1.5 text-right tabular-nums">
-                <div id="convResult" class="text-[12.5px] font-extrabold text-[#26a69a]">936.40 EUR</div>
-                <div id="convRateHint" class="text-[9.5px] text-[#787b86]">1 USD = 0.9364<sup class="pipette-sup">0</sup> EUR</div>
+                <div id="convResult" class="text-[12.5px] font-extrabold text-[#26a69a]">932.32 EUR</div>
+                <div id="convRateHint" class="text-[9.5px] text-[#787b86]">1 USD = 0.9323<sup class="pipette-sup">2</sup> EUR</div>
               </div>
             </div>
           </div>
@@ -1364,7 +626,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         </section>
 
         <div class="text-[10px] text-center text-[#787b86] pb-1">
-          Version 1.03 · TradingView UI + Live OANDA Feed
+          Version 1.04 · TradingView UI + Live OANDA Feed
         </div>
       </div>
     </div>
@@ -1375,7 +637,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="flex items-center justify-between mb-2.5">
           <div>
             <h3 class="text-[14px] font-bold text-white leading-tight">GitHub &amp; Desktop Export</h3>
-            <span class="text-[10px] text-[#26a69a] font-semibold">Default Baseline: Version 1.03 (TV · OANDA)</span>
+            <span class="text-[10px] text-[#26a69a] font-semibold">Locked Baseline: Version 1.04 (TV · OANDA)</span>
           </div>
           <button id="btnCloseDockModal" type="button" class="mac-icon-btn !h-6 !px-2.5">Done</button>
         </div>
@@ -1390,7 +652,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               Download index.html (For GitHub)
             </button>
             <button id="btnDownloadHtml" type="button" class="w-full py-1.5 rounded-lg font-semibold text-[11px] bg-[#1e222d] hover:bg-[#2a2e39] border border-[#363a45] text-[#d1d4dc] transition-colors cursor-pointer">
-              Download FX-World-Clock-v1.03.html (Backup Copy)
+              Download FX-World-Clock-v1.04.html (Emergency Backup)
             </button>
           </div>
           <div class="glass-inset p-2.5 text-[11px] text-[#9598a1] space-y-1">
@@ -1406,11 +668,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   <script>
     /* ==========================================================================
-       === 2. APP CONFIG & CONSTANTS (VERSION 1.03 - DEFAULT BASELINE) ===
+       === 2. APP CONFIG & CONSTANTS (VERSION 1.04 - DEFAULT BASELINE) ===
        ========================================================================== */
     const APP_CONFIG = {
-      VERSION: 'Version 1.03',
-      VERSION_SLUG: 'v1.03',
+      VERSION: 'Version 1.04',
+      VERSION_SLUG: 'v1.04',
       STORAGE_KEY: 'fx_weather_world_clock_v101',
       WEATHER_REFRESH_MS: 10 * 60 * 1000,
       FOREX_REFRESH_MS: 3 * 1000,
@@ -1504,6 +766,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       tempUnit: 'F',
       detailsOpen: false,
       expandedPill: null,
+      referenceTz: 'auto',
       location: {
         name: 'San Francisco',
         lat: 37.7749,
@@ -1524,6 +787,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       fxPrevCloseUSD: {},
       lastPairPrices: {},
 
+      getReferenceTimezone() {
+        if (this.referenceTz && this.referenceTz !== 'auto') {
+          return this.referenceTz;
+        }
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Los_Angeles';
+      },
+
+      getTzShortLabel() {
+        if (this.referenceTz === 'America/Los_Angeles') return 'PT';
+        if (this.referenceTz === 'America/Chicago') return 'CT';
+        if (this.referenceTz === 'America/New_York') return 'ET';
+        return 'LOC';
+      },
+
       load() {
         try {
           const raw = localStorage.getItem(APP_CONFIG.STORAGE_KEY);
@@ -1532,6 +809,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           if (typeof saved.use24Hour === 'boolean') this.use24Hour = saved.use24Hour;
           if (saved.tempUnit === 'C' || saved.tempUnit === 'F') this.tempUnit = saved.tempUnit;
           if (typeof saved.detailsOpen === 'boolean') this.detailsOpen = saved.detailsOpen;
+          if (typeof saved.referenceTz === 'string') this.referenceTz = saved.referenceTz;
           if (saved.location && typeof saved.location.lat === 'number') {
             this.location = saved.location;
           }
@@ -1546,6 +824,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             use24Hour: this.use24Hour,
             tempUnit: this.tempUnit,
             detailsOpen: this.detailsOpen,
+            referenceTz: this.referenceTz,
             location: this.location
           }));
         } catch (err) {
@@ -1613,7 +892,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       },
 
       getWorldClockRelativeLabel(now, targetTz) {
-        const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const localTz = AppState.getReferenceTimezone();
         const localParts = this.getZonedParts(now, localTz);
         const targetParts = this.getZonedParts(now, targetTz);
 
@@ -1745,7 +1024,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           subRightBadge = 'OFF-HOURS';
         }
 
-        const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const localTz = AppState.getReferenceTimezone();
         const offsetDiffHrs = (this.getOffsetMinutes(now, localTz) - this.getOffsetMinutes(now, session.tz)) / 60;
         const userOpenHr = Math.round(session.openHour + offsetDiffHrs);
         const userCloseHr = Math.round(session.closeHour + offsetDiffHrs);
@@ -2102,6 +1381,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         document.getElementById('btnToggleHour').textContent = AppState.use24Hour ? '24H' : '12H';
         document.getElementById('btnToggleUnit').textContent = `°${AppState.tempUnit}`;
 
+        const tzLabelEl = document.getElementById('tzCurrentLabel');
+        if (tzLabelEl) tzLabelEl.textContent = AppState.getTzShortLabel();
+        document.querySelectorAll('.tz-option').forEach(opt => {
+          const isSelected = opt.dataset.tz === AppState.referenceTz;
+          opt.className = isSelected
+            ? 'tz-option w-full text-left px-2 py-1.5 rounded text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer bg-[#2962ff] text-white'
+            : 'tz-option w-full text-left px-2 py-1.5 rounded text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer text-[#d1d4dc] hover:bg-[#2a2e39] hover:text-white';
+        });
+
         const detailsEl = document.getElementById('detailsSection');
         const btnDetails = document.getElementById('btnToggleDetails');
         const chevron = document.getElementById('detailsChevron');
@@ -2171,7 +1459,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div id="win-local-${s.id}" class="font-semibold text-white mt-0.5">08:00 AM – 05:00 PM</div>
                   </div>
                   <div class="glass-inset p-2">
-                    <div class="text-[#787b86]">In Your Timezone</div>
+                    <div id="win-your-lbl-${s.id}" class="text-[#787b86]">In Your Timezone</div>
                     <div id="win-your-${s.id}" class="font-semibold text-[#26a69a] mt-0.5">12:00 AM – 09:00 AM</div>
                   </div>
                   <div class="glass-inset p-2">
@@ -2289,6 +1577,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           // Drawer details
           document.getElementById(`utc-${s.id}`).textContent = ev.utcLabel;
           document.getElementById(`win-local-${s.id}`).textContent = ev.localStraightStr;
+          const yourLblEl = document.getElementById(`win-your-lbl-${s.id}`);
+          if (yourLblEl) {
+            yourLblEl.textContent = AppState.referenceTz === 'auto'
+              ? 'In Your Timezone'
+              : `In Your Timezone (${AppState.getTzShortLabel()})`;
+          }
           document.getElementById(`win-your-${s.id}`).textContent = ev.yourStraightStr;
           document.getElementById(`win-ext-${s.id}`).textContent = `Pre ${TimeEngine.formatHourSimple(s.preOpenHour, AppState.use24Hour)} · Aft ${TimeEngine.formatHourSimple(s.afterCloseHour, AppState.use24Hour)}`;
         }
@@ -2421,7 +1715,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         const grid = document.getElementById('forexPairsGrid');
         if (!grid) return;
 
-        const nowStr = new Date().toLocaleTimeString([], { hour12: false });
+        const nowStr = new Date().toLocaleTimeString([], {
+          hour12: false,
+          timeZone: AppState.getReferenceTimezone()
+        });
         const statusEl = document.getElementById('fxFeedStatus');
         if (statusEl) statusEl.textContent = `Live 3s · ${nowStr}`;
 
@@ -2511,6 +1808,32 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       },
 
       bindEvents() {
+        // US Timezone Selector (Auto Local / Pacific / Central / Eastern)
+        const tzWrap = document.getElementById('tzSelectorWrap');
+        const tzMenu = document.getElementById('tzMenu');
+        document.getElementById('btnToggleTz').addEventListener('click', (e) => {
+          e.stopPropagation();
+          tzMenu.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.tz-option').forEach(opt => {
+          opt.addEventListener('click', (e) => {
+            e.stopPropagation();
+            AppState.referenceTz = opt.dataset.tz || 'auto';
+            AppState.save();
+            tzMenu.classList.add('hidden');
+            this.syncHeaderToggles();
+            this.tick();
+            this.renderForexPairs();
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (tzWrap && !tzWrap.contains(e.target)) {
+            tzMenu.classList.add('hidden');
+          }
+        });
+
         // 12H / 24H Clock Toggle
         document.getElementById('btnToggleHour').addEventListener('click', () => {
           AppState.use24Hour = !AppState.use24Hour;
@@ -2666,11 +1989,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           if (e.target === modal) modal.classList.add('hidden');
         });
 
-        // Clean Standalone Export Helper (GitHub index.html + v1.03 Backup)
+        // Clean Standalone Export Helper (GitHub index.html + v1.04 Backup)
         const triggerCleanExport = (filename) => {
           const clone = document.documentElement.cloneNode(true);
+          clone.querySelectorAll('[data-bard-client-injected="true"]').forEach(el => el.remove());
+
           const clonedModal = clone.querySelector('#dockModal');
           if (clonedModal) clonedModal.classList.add('hidden');
+          const clonedTzMenu = clone.querySelector('#tzMenu');
+          if (clonedTzMenu) clonedTzMenu.classList.add('hidden');
 
           ['#tvOandaWidgetContainer', '#sessionsContainer', '#timelineRows', '#hubsWeatherGrid', '#forexPairsGrid'].forEach(sel => {
             const el = clone.querySelector(sel);
@@ -2680,7 +2007,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           clone.querySelectorAll('.pill-drawer.open').forEach(el => el.classList.remove('open'));
           clone.querySelectorAll('.pill-expanded').forEach(el => el.classList.remove('pill-expanded'));
 
-          const fullHtml = '<!DOCTYPE html>\n<!-- FX Weather & World Clock Gadget | Default Baseline: ' + APP_CONFIG.VERSION + ' -->\n' + clone.outerHTML;
+          const fullHtml = '<!DOCTYPE html>\n<!-- FX Weather & World Clock Gadget | Official Locked Baseline: ' + APP_CONFIG.VERSION + ' -->\n' + clone.outerHTML;
           const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -2697,7 +2024,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         });
 
         document.getElementById('btnDownloadHtml').addEventListener('click', () => {
-          triggerCleanExport('FX-World-Clock-v1.03.html');
+          triggerCleanExport('FX-World-Clock-v1.04.html');
         });
       }
     };
